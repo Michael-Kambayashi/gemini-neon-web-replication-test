@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Content Architecture — Design Engineering &amp; Motion Handbook</title>
+  <style>
+    /* ========================================================================
+       Design Tokens & Print Page Setup (Swiss Developer-Brutalist Editorial)
+       ======================================================================== */
+    :root {
+      --color-off-white: #f1eee7;
+      --color-black: #232323;
+      --color-black-dim: #191919;
+      --color-black-deep: #000000;
+      --color-white: #ffffff;
+      --color-dark-grey: #5b5a56;
+      --color-ghost-grey: #dedede;
+      --color-mid-grey: #cbcbcb;
+      --color-accent: #ff9100;
+
+      --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Geist Mono', 'Consolas', 'Courier New', ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm 14mm 16mm 14mm;
+    }
+
+    @page :first {
+      margin: 0;
+    }
+
+    html {
+      font-size: 10pt;
+      background-color: var(--color-white);
+      color: var(--color-black);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 8.8pt;
+      line-height: 1.44;
+      color: var(--color-black);
+      background-color: var(--color-white);
+    }
+
+    /* ========================================================================
+       Typography & Editorial Hierarchy
+       ======================================================================== */
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .ui-label {
+      font-family: var(--font-mono);
+      font-size: 7.4pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, h4 {
+      break-after: avoid;
+      page-break-after: avoid;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--color-black);
+    }
+
+    h2 {
+      font-size: 12.2pt;
+      line-height: 1.15;
+      margin-top: 10pt;
+      margin-bottom: 3.5pt;
+    }
+
+    h3 {
+      font-size: 10pt;
+      line-height: 1.25;
+      margin-top: 8pt;
+      margin-bottom: 3pt;
+    }
+
+    p {
+      margin-bottom: 5pt;
+      color: #2c2c2a;
+    }
+
+    ul, ol {
+      margin-left: 14pt;
+      margin-bottom: 5.5pt;
+    }
+
+    li {
+      margin-bottom: 2.2pt;
+      color: #2c2c2a;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 7.6pt;
+      background-color: var(--color-off-white);
+      color: var(--color-black);
+      padding: 0.5pt 3pt;
+      border-radius: 2.5pt;
+      border: 0.5pt solid var(--color-mid-grey);
+    }
+
+    /* ========================================================================
+       Full-Bleed Swiss Cover Page (Page 1)
+       ======================================================================== */
+    .cover-page {
+      width: 210mm;
+      height: 296.5mm;
+      background-color: var(--color-off-white);
+      color: var(--color-black);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative;
+      overflow: hidden;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .cover-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12mm 14mm 8mm;
+      border-bottom: 1pt solid rgba(35, 35, 35, 0.16);
+    }
+
+    .cover-dot {
+      display: inline-block;
+      width: 6pt;
+      height: 6pt;
+      border-radius: 999px;
+      background-color: var(--color-accent);
+      margin-right: 6pt;
+      vertical-align: middle;
+    }
+
+    .cover-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      border-bottom: 1pt solid rgba(35, 35, 35, 0.16);
+    }
+
+    .cover-left {
+      padding: 14mm 12mm 12mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1pt solid rgba(35, 35, 35, 0.16);
+    }
+
+    .cover-title {
+      font-size: 32pt;
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      margin-top: 8pt;
+      margin-bottom: 12pt;
+    }
+
+    .cover-subtitle {
+      font-size: 10.2pt;
+      line-height: 1.48;
+      color: var(--color-dark-grey);
+      max-width: 38ch;
+      margin-bottom: 14pt;
+    }
+
+    .cover-spec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1pt solid rgba(35, 35, 35, 0.2);
+      border-bottom: 1pt solid rgba(35, 35, 35, 0.2);
+      padding: 8pt 0;
+      gap: 8pt;
+    }
+
+    .cover-spec-label {
+      font-family: var(--font-mono);
+      font-size: 6.5pt;
+      color: var(--color-dark-grey);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cover-spec-val {
+      font-family: var(--font-mono);
+      font-size: 8.4pt;
+      font-weight: 600;
+      margin-top: 2pt;
+    }
+
+    .cover-right {
+      background-color: var(--color-black);
+      color: var(--color-off-white);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10mm;
+      overflow: hidden;
+    }
+
+    .cover-toc {
+      padding: 10mm 14mm 12mm;
+      background-color: var(--color-off-white);
+    }
+
+    .cover-toc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8pt 14pt;
+      margin-top: 8pt;
+    }
+
+    .cover-toc-item {
+      border-top: 1pt solid rgba(35, 35, 35, 0.22);
+      padding-top: 5pt;
+    }
+
+    .cover-toc-num {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .cover-toc-title {
+      font-size: 8.5pt;
+      font-weight: 600;
+      margin-top: 2pt;
+      line-height: 1.25;
+    }
+
+    .cover-toc-sub {
+      font-family: var(--font-mono);
+      font-size: 6.7pt;
+      color: var(--color-dark-grey);
+      margin-top: 2pt;
+    }
+
+    /* ========================================================================
+       Chapter Layout & Running Header Strip
+       ======================================================================== */
+    .chapter {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    .chapter-first {
+      break-before: auto;
+      page-break-before: auto;
+    }
+
+    .page-running-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4pt;
+      margin-bottom: 7pt;
+      border-bottom: 0.75pt solid var(--color-mid-grey);
+      font-family: var(--font-mono);
+      font-size: 6.8pt;
+      color: var(--color-dark-grey);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .chapter-header {
+      background-color: var(--color-off-white);
+      border: 1pt solid rgba(35, 35, 35, 0.16);
+      border-left: 4pt solid var(--color-accent);
+      border-radius: 4pt;
+      padding: 8.5pt 11pt;
+      margin-bottom: 9pt;
+      display: grid;
+      grid-template-columns: 44pt 1fr;
+      gap: 8pt;
+      align-items: center;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 22pt;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-black);
+      letter-spacing: -0.04em;
+    }
+
+    .chapter-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 6.8pt;
+      font-weight: 600;
+      color: var(--color-accent);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 2pt;
+    }
+
+    .chapter-title {
+      font-size: 15.5pt;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .chapter-deck {
+      font-size: 8.3pt;
+      color: var(--color-dark-grey);
+      margin-top: 2.5pt;
+      margin-bottom: 0;
+    }
+
+    /* ========================================================================
+       Cards, Swatches, Callouts, Tables
+       ======================================================================== */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6pt;
+      margin: 6pt 0 8pt;
+      break-inside: avoid;
+    }
+
+    .swatch-card {
+      border: 0.75pt solid var(--color-mid-grey);
+      border-radius: 4pt;
+      overflow: hidden;
+      background-color: var(--color-white);
+      break-inside: avoid;
+    }
+
+    .swatch-chip {
+      height: 17pt;
+      border-bottom: 0.75pt solid var(--color-mid-grey);
+      position: relative;
+    }
+
+    .swatch-meta {
+      padding: 4pt 6pt;
+    }
+
+    .swatch-var {
+      font-family: var(--font-mono);
+      font-size: 7pt;
+      font-weight: 600;
+      color: var(--color-black);
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 6.8pt;
+      color: var(--color-dark-grey);
+      margin-top: 0.5pt;
+    }
+
+    .swatch-role {
+      font-size: 7.1pt;
+      color: #444;
+      margin-top: 2pt;
+      line-height: 1.24;
+    }
+
+    .callout {
+      background-color: var(--color-off-white);
+      border: 0.75pt solid rgba(35, 35, 35, 0.18);
+      border-left: 3pt solid var(--color-accent);
+      border-radius: 3pt;
+      padding: 7.5pt 10pt;
+      margin: 7pt 0;
+      break-inside: avoid;
+    }
+
+    .callout-dark {
+      background-color: var(--color-black);
+      color: var(--color-off-white);
+      border: 0.75pt solid var(--color-black-deep);
+      border-left: 3pt solid var(--color-accent);
+      border-radius: 4pt;
+      padding: 7.5pt 10pt;
+      margin: 7pt 0;
+      break-inside: avoid;
+    }
+
+    .callout-dark p, .callout-dark li {
+      color: rgba(241, 238, 231, 0.88);
+    }
+
+    .callout-dark code {
+      background-color: #161616;
+      color: #ffd08a;
+      border-color: rgba(241, 238, 231, 0.18);
+    }
+
+    .callout-title {
+      font-family: var(--font-mono);
+      font-size: 7.3pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: 3pt;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9pt;
+      margin: 6pt 0;
+      break-inside: avoid;
+    }
+
+    .spec-card {
+      border: 0.75pt solid var(--color-mid-grey);
+      border-radius: 4pt;
+      padding: 7pt 9pt;
+      background-color: #fafafa;
+      break-inside: avoid;
+    }
+
+    .spec-card-title {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: var(--color-black);
+      margin-bottom: 3.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5pt 0 8pt;
+      font-size: 7.5pt;
+      break-inside: avoid;
+    }
+
+    th {
+      background-color: var(--color-black);
+      color: var(--color-off-white);
+      font-family: var(--font-mono);
+      font-size: 6.7pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 4pt 5.5pt;
+      border: 0.5pt solid var(--color-black);
+    }
+
+    td {
+      padding: 3.2pt 5.5pt;
+      border-bottom: 0.5pt solid var(--color-mid-grey);
+      border-left: 0.5pt solid #e5e5e5;
+      border-right: 0.5pt solid #e5e5e5;
+      vertical-align: top;
+      line-height: 1.28;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f9f8f5;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+
+    /* ========================================================================
+       Code Blocks (Dark #232323 Swiss Terminal + Safe A4 Wrapping)
+       ======================================================================== */
+    .code-block {
+      background-color: var(--color-black);
+      color: var(--color-off-white);
+      border-radius: 4pt;
+      border: 0.75pt solid #111;
+      margin: 4.5pt 0 7.5pt;
+      overflow: hidden;
+      break-inside: avoid;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3pt 8pt;
+      background-color: var(--color-black-dim);
+      border-bottom: 0.5pt solid rgba(241, 238, 231, 0.14);
+      font-family: var(--font-mono);
+      font-size: 6.7pt;
+      color: rgba(241, 238, 231, 0.72);
+    }
+
+    .code-lang {
+      color: var(--color-accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 7.3pt;
+      line-height: 1.36;
+      padding: 6pt 8.5pt;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      margin: 0;
+      color: #ebe8e0;
+    }
+
+    /* Syntax Highlighting Classes */
+    .kw { color: #ff9100; font-weight: 600; }
+    .str { color: #dfd1b0; }
+    .num { color: #9cdcfe; }
+    .cmt { color: #9e9b93; font-style: italic; }
+    .fn { color: #ffd08a; }
+    .prop { color: #f1eee7; }
+    .op { color: #cbcbcb; }
+
+    /* ========================================================================
+       Visual Specimens & SVG Diagrams
+       ======================================================================== */
+    .diagram-card {
+      border: 0.75pt solid var(--color-mid-grey);
+      border-radius: 4pt;
+      background-color: var(--color-off-white);
+      padding: 7.5pt 9pt;
+      margin: 6pt 0 9pt;
+      break-inside: avoid;
+    }
+
+    .diagram-card-dark {
+      border: 0.75pt solid #141414;
+      border-radius: 4pt;
+      background-color: var(--color-black-dim);
+      color: var(--color-off-white);
+      padding: 8.5pt 9.5pt;
+      margin: 6pt 0 9pt;
+      break-inside: avoid;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 6.8pt;
+      color: var(--color-dark-grey);
+      margin-top: 5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .diagram-card-dark .diagram-caption {
+      color: rgba(241, 238, 231, 0.62);
+    }
+
+    /* Miniature Live CSS Ticket + Framed Checkerboard Nav Specimens */
+    .specimen-stage {
+      background-color: var(--color-off-white);
+      border: 0.75pt solid var(--color-mid-grey);
+      border-radius: 4pt;
+      padding: 7pt 9pt;
+      margin: 5pt 0 7pt;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10pt;
+      flex-wrap: wrap;
+      break-inside: avoid;
+    }
+
+    .mini-ticket-btn {
+      display: inline-flex;
+      align-items: stretch;
+      height: 28pt;
+      border-radius: 4pt;
+      background-color: var(--color-black);
+      color: var(--color-off-white);
+      font-family: var(--font-mono);
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      --nx: 46%;
+      -webkit-mask-image:
+        radial-gradient(circle 4pt at var(--nx) 0, transparent 96%, #000 100%),
+        radial-gradient(circle 4pt at var(--nx) 100%, transparent 96%, #000 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(circle 4pt at var(--nx) 0, transparent 96%, #000 100%),
+        radial-gradient(circle 4pt at var(--nx) 100%, transparent 96%, #000 100%);
+      mask-composite: intersect;
+    }
+
+    .mini-ticket-half {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10pt;
+      position: relative;
+    }
+
+    .mini-ticket-half-right {
+      padding: 0 13pt 0 10pt;
+    }
+
+    .mini-ticket-ping {
+      position: absolute;
+      top: 4pt;
+      right: 4.5pt;
+      width: 4pt;
+      height: 4pt;
+      border-radius: 999px;
+      background-color: var(--color-accent);
+    }
+
+    .mini-ticket-div {
+      width: 1pt;
+      border-left: 1pt dashed rgba(241, 238, 231, 0.28);
+    }
+
+    .mini-framed-nav {
+      background-color: #1b1b1b;
+      background-image: repeating-conic-gradient(#1b1b1b 0% 25%, #2b2b2b 0% 50%);
+      background-size: 4px 4px;
+      padding: 4.5pt;
+      border-radius: 7pt;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5pt;
+      border: 0.75pt solid rgba(255, 255, 255, 0.16);
+      min-width: 195pt;
+    }
+
+    .mini-framed-nav-top {
+      background: rgba(24, 24, 24, 0.92);
+      border-radius: 4pt;
+      padding: 3.5pt 7pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 6.5pt;
+      letter-spacing: 0.05em;
+      color: var(--color-off-white);
+    }
+
+    .mini-framed-nav-marquee {
+      background-color: #dedede;
+      color: #232323;
+      border-radius: 2.5pt;
+      padding: 2pt 6pt;
+      font-family: var(--font-mono);
+      font-size: 6pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .badge-amber {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 6.7pt;
+      font-weight: 700;
+      padding: 1.5pt 5pt;
+      border-radius: 2pt;
+      background-color: rgba(255, 145, 0, 0.16);
+      border: 0.5pt solid rgba(255, 145, 0, 0.55);
+      color: #b86200;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .chapter-footer {
+      margin-top: 12pt;
+      padding-top: 6pt;
+      border-top: 0.75pt solid var(--color-mid-grey);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 7pt;
+      color: var(--color-dark-grey);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       COVER PAGE (FULL-BLEED A4 SWISS EDITORIAL)
+       ====================================================================== -->
+  <section class="cover-page">
+    <header class="cover-topbar">
+      <div class="ui-label">
+        <span class="cover-dot"></span>THE CONTENT ARCHITECTURE // FIELD MONOGRAPH
+      </div>
+      <div class="ui-label" style="color: var(--color-dark-grey);">
+        EDITION 02 — VERIFIED CODEBASE REFERENCE
+      </div>
+    </header>
+
+    <div class="cover-main">
+      <div class="cover-left">
+        <div>
+          <div class="ui-label" style="color: var(--color-accent);">
+            DESIGN ENGINEERING &amp; GPU MOTION SYSTEMS
+          </div>
+          <h1 class="cover-title">
+            Swiss Brutalist<br />
+            Design Craft &amp;<br />
+            Canvas Systems
+          </h1>
+          <p class="cover-subtitle">
+            A production-verified architectural handbook to the design tokens, radial-mask CSS craft,
+            GPU-blitted <code>&lt;canvas&gt;</code> spirals, scroll-choreographed dive portals, thermal ASCII
+            receipts, live wireframe minimaps, AI critique loops, and visual-builder blueprints powering
+            <strong>contentarchitecture.dev</strong>.
+          </p>
+        </div>
+
+        <div>
+          <div class="cover-spec-strip">
+            <div>
+              <div class="cover-spec-label">PALETTE POLARITY</div>
+              <div class="cover-spec-val">#F1EEE7 ↔ #232323</div>
+            </div>
+            <div>
+              <div class="cover-spec-label">SIGNAL ACCENT</div>
+              <div class="cover-spec-val" style="color: #cc7400;">#FF9100 AMBER</div>
+            </div>
+            <div>
+              <div class="cover-spec-label">TYPOGRAPHY</div>
+              <div class="cover-spec-val">GEIST + GEIST MONO</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 10pt; display: flex; justify-content: space-between; align-items: center;">
+            <span class="ui-label" style="color: var(--color-dark-grey);">
+              SOURCE: SRC/UTILS + SRC/COMPONENTS + SRC/STYLES
+            </span>
+            <span class="badge-amber">6 CHAPTERS // A4 PRINT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-right">
+        <div class="ui-label" style="color: rgba(241, 238, 231, 0.55); display: flex; justify-content: space-between;">
+          <span>FIG 00 // GPU ORBITAL SYSTEM</span>
+          <span style="color: var(--color-accent);">DPR ≤ 1.5</span>
+        </div>
+
+        <!-- Swiss Orbital & Halftone Specimen SVG -->
+        <svg viewBox="0 0 260 320" width="100%" height="230" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="coverDots" width="14" height="14" patternUnits="userSpaceOnUse">
+              <circle cx="7" cy="7" r="0.8" fill="rgba(241,238,231,0.16)" />
+            </pattern>
+          </defs>
+          <rect width="260" height="320" fill="url(#coverDots)" />
+          <line x1="130" y1="10" x2="130" y2="310" stroke="rgba(241,238,231,0.12)" stroke-width="0.7" />
+          <line x1="10" y1="160" x2="250" y2="160" stroke="rgba(241,238,231,0.12)" stroke-width="0.7" />
+
+          <circle cx="130" cy="160" r="24" fill="none" stroke="rgba(241,238,231,0.28)" stroke-dasharray="1.5 4" />
+          <circle cx="130" cy="160" r="44" fill="none" stroke="rgba(241,238,231,0.25)" stroke-dasharray="1.5 4" />
+          <circle cx="130" cy="160" r="64" fill="none" stroke="rgba(241,238,231,0.22)" stroke-dasharray="1.5 4" />
+          <circle cx="130" cy="160" r="84" fill="none" stroke="rgba(241,238,231,0.18)" stroke-dasharray="1.5 4" />
+          <circle cx="130" cy="160" r="104" fill="none" stroke="rgba(241,238,231,0.15)" stroke-dasharray="1.5 4" />
+          <circle cx="130" cy="160" r="126" fill="none" stroke="rgba(255,145,0,0.45)" stroke-dasharray="2 5" />
+
+          <text x="130" y="102" text-anchor="middle" fill="#f1eee7" font-family="monospace" font-size="7" letter-spacing="2">
+            THE CONTENT ARCHITECTURE •
+          </text>
+          <text x="130" y="78" text-anchor="middle" fill="rgba(241,238,231,0.7)" font-family="monospace" font-size="7.2" letter-spacing="2.2">
+            13 BAKED RINGS • 14 GPU BLITS
+          </text>
+          <text x="130" y="246" text-anchor="middle" fill="rgba(241,238,231,0.7)" font-family="monospace" font-size="7.2" letter-spacing="2">
+            DIVE PORTAL • RESURFACE IRIS
+          </text>
+          <text x="130" y="272" text-anchor="middle" fill="#ff9100" font-family="monospace" font-size="7" letter-spacing="2">
+            MASK-COMPOSITE • &lt;0.4MS/FRAME
+          </text>
+
+          <circle cx="130" cy="160" r="5" fill="#ff9100" />
+          <circle cx="130" cy="160" r="12" fill="none" stroke="#ff9100" stroke-width="0.9" />
+          <rect x="174" y="42" width="68" height="16" rx="2" fill="#ffffff" />
+          <text x="208" y="53" text-anchor="middle" fill="#191919" font-family="monospace" font-size="6.5" font-weight="700">CLICK &amp; HOLD</text>
+        </svg>
+
+        <div style="border-top: 0.75pt solid rgba(241,238,231,0.16); padding-top: 7pt; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 7pt; color: rgba(241,238,231,0.7);">
+          <span>13 RINGS • OFFSCREEN GPU BLIT</span>
+          <span style="color: var(--color-accent);">&lt; 0.4MS / FRAME</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="cover-toc">
+      <div class="ui-label" style="color: var(--color-dark-grey);">HANDBOOK CONTENTS // SIX CHAPTERS</div>
+      <div class="cover-toc-grid">
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 01</div>
+          <div class="cover-toc-title">Aesthetic DNA &amp; Design Tokens</div>
+          <div class="cover-toc-sub">Palette polarity, 12-col grid, clamp() math</div>
+        </div>
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 02</div>
+          <div class="cover-toc-title">Signature CSS Craft &amp; Chrome</div>
+          <div class="cover-toc-sub">Ticket notches, framed checkerboard nav, odometer, sticky containment</div>
+        </div>
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 03</div>
+          <div class="cover-toc-title">GPU Canvas &amp; Dive Choreography</div>
+          <div class="cover-toc-sub">GPU ring-blitting vs Skia misses, dive portal, 3D SDF glyph shockwave</div>
+        </div>
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 04</div>
+          <div class="cover-toc-title">Receipts, Iris &amp; Interactive UI</div>
+          <div class="cover-toc-sub">ASCII thermal receipt, Resurface Iris, 112×63 wireframe minimap, Repo IDE</div>
+        </div>
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 05</div>
+          <div class="cover-toc-title">Design-Loop &amp; AI Craft Skills</div>
+          <div class="cover-toc-sub">design-loop, impeccable, taste-skill, stacked flow</div>
+        </div>
+        <div class="cover-toc-item">
+          <div class="cover-toc-num">CHAPTER 06</div>
+          <div class="cover-toc-title">Visual Builder &amp; 3D Blueprint</div>
+          <div class="cover-toc-sub">Zustand AST, iframe RPC, R3F + JSX exporter</div>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 01 — AESTHETIC DNA & DESIGN TOKEN SYSTEM
+       ====================================================================== -->
+  <section class="chapter chapter-first">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 01 — TOKENS &amp; TYPOGRAPHY</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">01</div>
+      <div>
+        <div class="chapter-eyebrow">Aesthetic DNA &amp; Design Token System</div>
+        <h1 class="chapter-title">Swiss Developer-Brutalist Polarity</h1>
+        <p class="chapter-deck">
+          Alternating warm archival paper and deep carbon surfaces punctuated by a single industrial amber signal.
+        </p>
+      </div>
+    </div>
+
+    <h2>1.1 Editorial Philosophy &amp; Surface Polarity</h2>
+    <p>
+      The visual authority of <code>contentarchitecture.dev</code> stems from strict structural restraint rather than
+      ornamental gradients or soft glassmorphism. The page alternates cleanly between warm archival paper
+      (<code>#f1eee7</code>) for editorial reading sections and low-glare carbon (<code>#232323</code> /
+      <code>#191919</code>) for interactive telemetry, code inspection, and procedural <code>&lt;canvas&gt;</code> stages.
+    </p>
+    <p>
+      Instead of multi-hue brand palettes, a single high-chroma signal—industrial amber (<code>#ff9100</code>)—is
+      budgeted exclusively for active states, section indices, live ping beacons, and cursor highlights. Borders rely
+      on 1px hairline opacity steps (<code>rgba(35,35,35,0.16)</code> on light; <code>rgba(241,238,231,0.14)</code> on dark)
+      while dashed perforations signal interactive tickets and tabular breakdowns.
+    </p>
+
+    <h2>1.2 Verified Color Palette (<code>src/styles/tokens.css</code>)</h2>
+    <div class="swatch-grid">
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #f1eee7;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-off-white</div>
+          <div class="swatch-hex">#f1eee7</div>
+          <div class="swatch-role">Primary archival paper canvas &amp; light text on dark bands.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #232323;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-black</div>
+          <div class="swatch-hex">#232323</div>
+          <div class="swatch-role">Primary dark ink, Hero/Showcase/Eye canvas &amp; dark buttons.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #191919;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-black-dim</div>
+          <div class="swatch-hex">#191919</div>
+          <div class="swatch-role">Features glyph matrix stage &amp; recessed IDE surfaces.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #000000;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-black-deep</div>
+          <div class="swatch-hex">#000000</div>
+          <div class="swatch-role">Fullscreen ReelModal &lt;dialog&gt; &amp; ::selection ink.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #ffffff;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-white</div>
+          <div class="swatch-hex">#ffffff</div>
+          <div class="swatch-role">High-contrast cursor badges (CLICK / CLICK &amp; HOLD) &amp; print sheets.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #5b5a56;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-dark-grey</div>
+          <div class="swatch-hex">#5b5a56</div>
+          <div class="swatch-role">Secondary editorial copy, eyebrows &amp; muted labels.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #dedede;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-ghost-grey</div>
+          <div class="swatch-hex">#dedede</div>
+          <div class="swatch-role">Inset FloatingNav marquee bar, README drawer &amp; metric pills.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #cbcbcb;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-mid-grey</div>
+          <div class="swatch-hex">#cbcbcb</div>
+          <div class="swatch-role">Hairline dividers &amp; neutral structural borders.</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background-color: #ff9100;"></div>
+        <div class="swatch-meta">
+          <div class="swatch-var">--color-accent</div>
+          <div class="swatch-hex">#ff9100</div>
+          <div class="swatch-role">Single industrial amber: pings, indices, active files, selection.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>1.3 Spacing Base, 12-Column Fluid Grid &amp; Gutter Geometry</h2>
+    <p>
+      Layout geometry pairs a 1px micro-spacing base (<code>--spacing: 0.0625rem</code> when paired with Tailwind v4)
+      with fluid viewport-interpolated gutters so 12-column grids breathe without breakpoint jumps:
+    </p>
+    <div class="two-col">
+      <div class="spec-card">
+        <div class="spec-card-title">Grid &amp; Container Tokens</div>
+        <ul style="margin-bottom: 0;">
+          <li><code>--spacing: 0.0625rem</code> (1px atomic step)</li>
+          <li><code>.container</code> max-width: <code>1480px</code> centered</li>
+          <li><code>--gutter: clamp(16px, 2.5vw, 40px)</code> per side (<code>32px</code> mobile / <code>80px</code> combined desktop gutters)</li>
+          <li><code>--section-pad-y: clamp(72px, 9vw, 140px)</code></li>
+          <li><code>--radius-sm: 6px</code> · <code>--radius-md: 12px</code></li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-title">Motion Curves &amp; Font Pairing</div>
+        <ul style="margin-bottom: 0;">
+          <li><code>--ease-expo: cubic-bezier(0.23, 1, 0.32, 1)</code></li>
+          <li><code>--ease-quart: cubic-bezier(0.16, 1, 0.3, 1)</code></li>
+          <li><code>--font-sans</code>: <code>'Geist', -apple-system, sans-serif</code></li>
+          <li><code>--font-mono</code>: <code>'Geist Mono', ui-monospace, monospace</code></li>
+          <li>UI &amp; numeric drums enforce <code>tabular-nums</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>1.4 Fluid <code>clamp()</code> Typography Slope Math</h2>
+    <p>
+      Every fluid type token in <code>tokens.css</code> solves a linear equation between a minimum viewport
+      <code>x_min</code> (typically <code>375px</code>) and maximum viewport <code>x_max</code> (<code>1600px</code>):
+      <code>slope_vw = 100 * (y_max - y_min) / (x_max - x_min)</code> and <code>intercept = y_min - (slope_vw / 100) * x_min</code>,
+      expressed concisely as <code>clamp(y_min, calc(intercept + slope_vw), y_max)</code> or simplified pure-<code>vw</code> bounds.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Token / Class</th>
+          <th>Fluid Value (<code>tokens.css</code>)</th>
+          <th>Line Height</th>
+          <th>Tracking</th>
+          <th>Editorial Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--text-display-10</code></td>
+          <td><code>clamp(112px, 14vw, 240px)</code></td>
+          <td><code>0.85</code></td>
+          <td><code>-0.045em</code></td>
+          <td>Hero numerals, <code>€299</code> ticket price, <code>~40</code> hour counter</td>
+        </tr>
+        <tr>
+          <td><code>--text-headline-20</code></td>
+          <td><code>clamp(40px, 4.5vw, 76px)</code></td>
+          <td><code>1.00</code></td>
+          <td><code>-0.03em</code></td>
+          <td>Primary H1/H2 statements (Hero, Features, Showcase, Pricing)</td>
+        </tr>
+        <tr>
+          <td><code>--text-headline-10</code></td>
+          <td><code>clamp(32px, 3vw, 48px)</code></td>
+          <td><code>1.08</code></td>
+          <td><code>-0.025em</code></td>
+          <td>Section headers (Hours, Repo IDE, Pre-Footer Eye, README Drawer)</td>
+        </tr>
+        <tr>
+          <td><code>--text-body-30</code></td>
+          <td><code>clamp(16px, 1.5vw, 24px)</code></td>
+          <td><code>1.38</code></td>
+          <td><code>0</code></td>
+          <td>Pull-quotes &amp; engineer testimonial blockquotes</td>
+        </tr>
+        <tr>
+          <td><code>--text-body-20</code></td>
+          <td><code>clamp(14px, 1.15vw, 18px)</code></td>
+          <td><code>1.50</code></td>
+          <td><code>0</code></td>
+          <td>Hero lead subcopy &amp; README drawer prose</td>
+        </tr>
+        <tr>
+          <td><code>--text-body-10</code></td>
+          <td><code>clamp(14px, 1vw, 16px)</code></td>
+          <td><code>1.55</code></td>
+          <td><code>0</code></td>
+          <td>Feature descriptions, FAQ answers, footer body</td>
+        </tr>
+        <tr>
+          <td><code>--text-caption-10</code></td>
+          <td><code>clamp(12px, 0.9vw, 14px)</code></td>
+          <td><code>1.40</code></td>
+          <td><code>0.03em</code></td>
+          <td>Geist Mono captions, footnotes, form status alerts</td>
+        </tr>
+        <tr>
+          <td><code>--text-ui-20</code> / <code>--text-ui</code></td>
+          <td><code>16px</code> / <code>12px</code> (fixed)</td>
+          <td><code>1.20</code></td>
+          <td><code>0.02–0.04em</code></td>
+          <td>Geist Mono uppercase telemetry, buttons, index badges</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/styles/tokens.css</span>
+        <span class="code-lang">CSS Custom Properties</span>
+      </div>
+<pre><span class="prop">:root</span> {
+  <span class="prop">--color-off-white</span>: <span class="str">#f1eee7</span>;   <span class="prop">--color-black</span>: <span class="str">#232323</span>;      <span class="prop">--color-black-dim</span>: <span class="str">#191919</span>;
+  <span class="prop">--color-black-deep</span>: <span class="str">#000000</span>;  <span class="prop">--color-white</span>: <span class="str">#ffffff</span>;      <span class="prop">--color-dark-grey</span>: <span class="str">#5b5a56</span>;
+  <span class="prop">--color-ghost-grey</span>: <span class="str">#dedede</span>;  <span class="prop">--color-mid-grey</span>: <span class="str">#cbcbcb</span>;   <span class="prop">--color-accent</span>: <span class="str">#ff9100</span>;
+
+  <span class="prop">--gutter</span>: <span class="fn">clamp</span>(<span class="num">16px</span>, <span class="num">2.5vw</span>, <span class="num">40px</span>);
+  <span class="prop">--section-pad-y</span>: <span class="fn">clamp</span>(<span class="num">72px</span>, <span class="num">9vw</span>, <span class="num">140px</span>);
+  <span class="prop">--ease-expo</span>: <span class="fn">cubic-bezier</span>(<span class="num">0.23</span>, <span class="num">1</span>, <span class="num">0.32</span>, <span class="num">1</span>);
+}</pre>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 02 — SIGNATURE CSS CRAFT & INTERACTIVE CHROME
+       ====================================================================== -->
+  <section class="chapter">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 02 — SIGNATURE CSS CRAFT &amp; CHROME</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">02</div>
+      <div>
+        <div class="chapter-eyebrow">Copy-Paste CSS &amp; Chrome Recipes</div>
+        <h1 class="chapter-title">Ticket Masks, Framed Checkerboard Nav &amp; Sticky Rules</h1>
+        <p class="chapter-deck">
+          Zero-image CSS masks, outer 4×4px checkerboard shells wrapping inset marquees, odometer drums, and sticky containment invariants.
+        </p>
+      </div>
+    </div>
+
+    <h2>2.1 Ticket-Notch Radial Masks &amp; Top-Right <code>ACCESS</code> Ping (<code>OdometerButton.tsx</code>)</h2>
+    <p>
+      Split CTAs (<code>GET | ACCESS</code>, <code>STAY | UPDATED</code>) and the pricing card share a die-cut ticket
+      silhouette created purely in CSS. Two <code>radial-gradient</code> masks punch semicircular notches at
+      <code>y = 0</code> and <code>y = 100%</code> centered on <code>--notch-x</code> (<code>46%</code> on CTAs,
+      <code>44%</code> default, <code>40%</code> on the pricing ticket). Combining them via
+      <code>mask-composite: intersect</code> (with <code>-webkit-mask-composite: source-in</code>) retains only pixels
+      surviving both gradients. When <code>showPing</code> is set, <code>.btn-ticket-ping</code> anchors a live
+      <code>#ff9100</code> ping beacon in the top-right corner of <code>ACCESS</code> (<code>top: 6px; right: 7px</code>),
+      and <code>.odometer-btn &gt; * { pointer-events: none; }</code> ensures child glyph tracks never intercept clicks.
+    </p>
+
+    <div class="specimen-stage">
+      <div>
+        <div class="ui-label" style="color: var(--color-dark-grey); margin-bottom: 4pt;">LIVE SPECIMEN // TICKET MASK + TOP-RIGHT PING</div>
+        <div class="mini-ticket-btn">
+          <span class="mini-ticket-half">GET</span>
+          <span class="mini-ticket-div"></span>
+          <span class="mini-ticket-half mini-ticket-half-right">
+            ACCESS
+            <span class="mini-ticket-ping" aria-hidden="true"></span>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div class="ui-label" style="color: var(--color-dark-grey); margin-bottom: 4pt;">LIVE SPECIMEN // 6PX CHECKERBOARD SHELL</div>
+        <div class="mini-framed-nav">
+          <div class="mini-framed-nav-top">
+            <span>FP // FEATURES · REPO · PRICING<sup style="color: var(--color-accent);">•</sup></span>
+          </div>
+          <div class="mini-framed-nav-marquee">
+            BLACK FRIDAY: €299 INSTEAD OF €549
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/styles/global.css (lines 142–186, 327–363) &amp; OdometerButton.tsx</span>
+        <span class="code-lang">CSS + TSX</span>
+      </div>
+<pre><span class="prop">.ticket-notches</span> {
+  <span class="prop">--notch-x</span>: <span class="num">50%</span>; <span class="prop">--notch-r</span>: <span class="num">6px</span>;
+  <span class="prop">-webkit-mask-image</span>:
+    <span class="fn">radial-gradient</span>(circle <span class="fn">var</span>(--notch-r) at <span class="fn">var</span>(--notch-x) <span class="num">0</span>, transparent <span class="num">98%</span>, #000 <span class="num">100%</span>),
+    <span class="fn">radial-gradient</span>(circle <span class="fn">var</span>(--notch-r) at <span class="fn">var</span>(--notch-x) <span class="num">100%</span>, transparent <span class="num">98%</span>, #000 <span class="num">100%</span>);
+  <span class="prop">-webkit-mask-composite</span>: source-in;
+  <span class="prop">mask-image</span>:
+    <span class="fn">radial-gradient</span>(circle <span class="fn">var</span>(--notch-r) at <span class="fn">var</span>(--notch-x) <span class="num">0</span>, transparent <span class="num">98%</span>, #000 <span class="num">100%</span>),
+    <span class="fn">radial-gradient</span>(circle <span class="fn">var</span>(--notch-r) at <span class="fn">var</span>(--notch-x) <span class="num">100%</span>, transparent <span class="num">98%</span>, #000 <span class="num">100%</span>);
+  <span class="prop">mask-composite</span>: intersect;
+}
+<span class="prop">.btn-ticket-half-right</span> { <span class="prop">position</span>: relative; <span class="prop">padding</span>: <span class="num">0 19px 0 16px</span>; }
+<span class="prop">.btn-ticket-half .btn-ticket-ping</span> { <span class="prop">position</span>: absolute; <span class="prop">top</span>: <span class="num">6px</span>; <span class="prop">right</span>: <span class="num">7px</span>; }
+<span class="prop">.odometer-btn &gt; *, .odometer-btn span, .odometer-btn svg</span> { <span class="prop">pointer-events</span>: none; }</pre>
+    </div>
+
+    <h2>2.2 Framed Checkerboard Nav Shell &amp; Inset <code>#dedede</code> Marquee (<code>FloatingNav.tsx</code>)</h2>
+    <p>
+      Rather than styling two disconnected floating bars, <code>FloatingNav.tsx</code> applies
+      <code>.checkerboard-surface</code> (a crisp <code>4×4px</code> <code>repeating-conic-gradient(#1b1b1b 0% 25%, #2b2b2b 0% 50%)</code>)
+      to the outer <code>.floating-nav</code> container with <code>padding: 6px; border-radius: 12px; gap: 6px</code>.
+      This <code>6px</code> checkerboard frame wraps both inset children:
+    </p>
+    <ul>
+      <li><strong>Top Compact Link Bar (<code>.floating-nav-top</code>)</strong>: <code>rgba(24, 24, 24, 0.92)</code> with <code>6px</code> radius, housing the <code>24px</code> <code>FingerprintMark</code>, nav buttons, superscript amber ping dot on <code>PRICING</code>, and mobile drawer toggle below <code>960px</code>.</li>
+      <li><strong>Inset Marquee Bar (<code>.floating-nav-marquee</code>)</strong>: <code>#dedede</code> ghost-grey bar (<code>22px</code> tall, <code>4px</code> radius, <code>#232323</code> ink) running a continuous <code>24s</code> <code>translateX(0% → -50%)</code> track with an <code>18px</code> horizontal edge fade mask that pauses on hover and jumps to <code>#pricing</code> on click.</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/styles/global.css (lines 156–160, 408–535)</span>
+        <span class="code-lang">CSS</span>
+      </div>
+<pre><span class="prop">.checkerboard-surface</span> {
+  <span class="prop">background-color</span>: <span class="str">#1b1b1b</span>;
+  <span class="prop">background-image</span>: <span class="fn">repeating-conic-gradient</span>(<span class="str">#1b1b1b</span> <span class="num">0% 25%</span>, <span class="str">#2b2b2b</span> <span class="num">0% 50%</span>);
+  <span class="prop">background-size</span>: <span class="num">4px 4px</span>;
+}
+<span class="prop">.floating-nav</span> {
+  <span class="prop">padding</span>: <span class="num">6px</span>; <span class="prop">border-radius</span>: <span class="num">12px</span>; <span class="prop">display</span>: flex; <span class="prop">flex-direction</span>: column; <span class="prop">gap</span>: <span class="num">6px</span>;
+  <span class="prop">border</span>: <span class="num">1px</span> solid rgba(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>,<span class="num">0.13</span>); <span class="prop">overflow</span>: hidden;
+}
+<span class="prop">.floating-nav-top</span> { <span class="prop">background</span>: rgba(<span class="num">24</span>,<span class="num">24</span>,<span class="num">24</span>,<span class="num">0.92</span>); <span class="prop">border-radius</span>: <span class="num">6px</span>; <span class="prop">padding</span>: <span class="num">6px 12px 6px 8px</span>; }
+<span class="prop">.floating-nav-marquee</span> { <span class="prop">background</span>: <span class="str">#dedede</span>; <span class="prop">color</span>: <span class="str">#232323</span>; <span class="prop">height</span>: <span class="num">22px</span>; <span class="prop">border-radius</span>: <span class="num">4px</span>; }</pre>
+    </div>
+
+    <h2>2.3 Odometer Hover Letter Roll, Vertical Digit Drums &amp; <code>SplitLine</code> Reveals</h2>
+    <p>
+      Both <code>OdometerButton.tsx</code> and <code>OdometerNumber.tsx</code> isolate glyphs inside an
+      <code>overflow: hidden</code> slot (<code>1.1em</code> for buttons, <code>1em</code> for digits). Button labels
+      duplicate each glyph in a 2-row flex stack translated <code>-50%</code> on hover with an <code>18ms * i</code>
+      stagger (<code>520ms --ease-expo</code>). Numeric drums (<code>~00 → ~40</code>, <code>€299</code>) mount a 10-row
+      <code>0–9</code> stack translated by <code>-(digit * 10)%</code> with a <code>35ms * idx</code> cascade.
+      <code>SplitLine.tsx</code> pairs a single-shot <code>IntersectionObserver</code> (<code>threshold: 0.15</code>) with
+      <code>clip-path: inset(0 0 100% 0 → 0 0 0% 0)</code> and <code>translateY(28% → 0%)</code> over <code>780ms</code>.
+    </p>
+
+    <h2>2.4 Sticky Parent Invariant: Avoiding <code>contain: layout style paint</code></h2>
+    <div class="callout">
+      <div class="callout-title">Critical Browser Layout Invariant // CSS Containment vs. Position Sticky</div>
+      <p style="margin-bottom: 0; font-size: 8.2pt;">
+        Applying <code>contain: layout style paint</code> (or <code>overflow: hidden</code>) to an ancestor creates a
+        new containing/clipping block that silently disables <code>position: sticky</code> on descendants. In
+        <code>src/styles/global.css</code> (lines 2025–2028), containment is scoped strictly to non-sticky sections
+        (<code>#the-repo, footer { contain: layout style paint; }</code>) and deliberately omitted from <code>#faq</code>
+        (which hosts <code>.faq-sticky</code>), <code>.dive-hero-stage</code>, <code>.hours-track</code>,
+        <code>#features</code>, and <code>.eye-section</code>. Always prefer <code>overflow: clip</code> over
+        <code>overflow: hidden</code> on sticky wrappers when horizontal clipping is required.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 03 — GPU CANVAS ENGINES & DIVE CHOREOGRAPHY
+       ====================================================================== -->
+  <section class="chapter">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 03 — GPU CANVAS ENGINES &amp; DIVE CHOREOGRAPHY</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">03</div>
+      <div>
+        <div class="chapter-eyebrow">HTML5 2D Performance &amp; Motion Physics</div>
+        <h1 class="chapter-title">GPU Ring-Blitting, Dive-In Portal &amp; 3D Glyph Field</h1>
+        <p class="chapter-deck">
+          Eliminating Skia rotated-text cache misses, choreographing the 250vh dive-in portal, and caching 3D SDF glyph fields.
+        </p>
+      </div>
+    </div>
+
+    <h2>3.1 Why Naive Rotating Text Spirals Lag (Skia Cache Misses) &amp; GPU Ring-Blitting</h2>
+    <p>
+      A naive orbital spiral calls <code>ctx.fillText()</code> ~1,000+ times per frame while updating
+      <code>ctx.setTransform(cos, sin, -sin, cos, x, y)</code> with continuously changing rotation angles. In Chromium's
+      Skia 2D backend, glyph atlas textures are keyed by font, size, and subpixel orientation/transform. Varying rotation
+      angles every frame defeats the glyph texture cache and triggers <strong>CPU vector outline rasterization for every
+      character on every animation frame</strong>, spiking frame times past 16.6ms and causing scroll jank.
+    </p>
+    <p>
+      <code>createOrbitalSpiralRenderer</code> in <code>src/utils/orbitalSpiral.ts</code> eliminates 100% of per-frame
+      glyph rasterization by pre-baking static offscreen canvases once per resize/DPR change (at
+      <code>bakeDpr = Math.min(Math.max(1, dpr), 1.5)</code>, plus one automatic re-bake on
+      <code>document.fonts.ready</code>):
+    </p>
+    <ul>
+      <li><strong>1 Static Backdrop Canvas (<code>bgCanvas</code>)</strong>: Pre-renders <code>#232323</code> plus a <code>28px</code> dotted orbital grid (<code>rgba(241, 238, 231, 0.08)</code>, <code>1.2 × 1.2</code>).</li>
+      <li><strong>13 Tightly Packed Offscreen Rings (<code>BakedRing[]</code>)</strong>: Radii span <code>minRadiusRatio</code> (<code>0.1</code>) to <code>maxRadiusRatio</code> (<code>0.68</code>), font size scales <code>9.5px → 13.5px</code>, and each ring sizes its square canvas to <code>ceil((radius + fontSize + 10) * 2)</code>. Deterministic 2D hashing (<code>seededUnit(i, r)</code>) carves organic gaps (<code>wave + jitter &lt; -0.22</code>) so dashed tracks (<code>[1.5, 5]</code>) show through.</li>
+      <li><strong>14 GPU <code>drawImage()</code> Blits / Frame (&lt; 0.4ms)</strong>: Per frame, <code>draw()</code> blits <code>bgCanvas</code> once, then blits each visible ring (skipping rings inside <code>innerCutoffR</code>) using a single affine transform <code>ctx.setTransform(cos, sin, -sin, cos, cx * dpr, cy * dpr)</code> scaled by <code>ringScale = radialCompression * scaleMultiplier</code>. Zero <code>fillText()</code> calls occur at runtime.</li>
+    </ul>
+
+    <div class="diagram-card-dark">
+      <svg viewBox="0 0 540 94" width="100%" height="78" xmlns="http://www.w3.org/2000/svg">
+        <rect width="540" height="94" fill="#191919" rx="3" />
+        <!-- Left: Naive -->
+        <rect x="8" y="10" width="242" height="74" rx="3" fill="#232323" stroke="rgba(255,145,0,0.4)" stroke-width="0.8" />
+        <text x="18" y="25" fill="#ff9100" font-family="monospace" font-size="7" font-weight="700">NAIVE PER-FRAME FILLTEXT()</text>
+        <text x="18" y="39" fill="#f1eee7" font-family="monospace" font-size="6.8">1,000+ glyphs × varying setTransform(θ)</text>
+        <text x="18" y="51" fill="rgba(241,238,231,0.72)" font-family="monospace" font-size="6.8">→ Skia glyph cache MISS every frame</text>
+        <text x="18" y="63" fill="rgba(241,238,231,0.72)" font-family="monospace" font-size="6.8">→ CPU outline rasterization bottleneck</text>
+        <text x="18" y="76" fill="#ff9100" font-family="monospace" font-size="6.8">COST: ~8–18ms/frame (drops 60fps)</text>
+
+        <!-- Arrow -->
+        <line x1="256" y1="47" x2="280" y2="47" stroke="#f1eee7" stroke-width="1.2" />
+        <polygon points="280,43 287,47 280,51" fill="#ff9100" />
+
+        <!-- Right: GPU Ring Blit -->
+        <rect x="290" y="10" width="242" height="74" rx="3" fill="#232323" stroke="#ff9100" stroke-width="1" />
+        <text x="300" y="25" fill="#ff9100" font-family="monospace" font-size="7" font-weight="700">PRE-BAKED GPU RING BLITTING</text>
+        <text x="300" y="39" fill="#f1eee7" font-family="monospace" font-size="6.8">Bake 1 bgCanvas + 13 rings once/resize</text>
+        <text x="300" y="51" fill="rgba(241,238,231,0.72)" font-family="monospace" font-size="6.8">→ DPR capped at min(dpr, 1.5)</text>
+        <text x="300" y="63" fill="rgba(241,238,231,0.72)" font-family="monospace" font-size="6.8">→ 14 affine GPU ctx.drawImage() blits</text>
+        <text x="300" y="76" fill="#9cdcfe" font-family="monospace" font-size="6.8">COST: &lt; 0.4ms/frame (locked 60fps)</text>
+      </svg>
+      <div class="diagram-caption">FIG 01 — SKIA GLYPH ATLAS CACHE-MISS ELIMINATION IN SRC/UTILS/ORBITALSPIRAL.TS</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/utils/orbitalSpiral.ts (bakeAll &amp; draw hot loop) &amp; src/utils/canvasSetup.ts</span>
+        <span class="code-lang">TypeScript</span>
+      </div>
+<pre><span class="cmt">// Hot render path: 1 background blit + up to 13 affine ring blits (0 fillText calls)</span>
+<span class="kw">const</span> ringScale = radialCompression * scaleMultiplier;
+<span class="kw">const</span> scaledDpr = ringScale * dpr;
+ctx.<span class="fn">setTransform</span>(dpr, <span class="num">0</span>, <span class="num">0</span>, dpr, <span class="num">0</span>, <span class="num">0</span>);
+<span class="kw">if</span> (bgCanvas) ctx.<span class="fn">drawImage</span>(bgCanvas, <span class="num">0</span>, <span class="num">0</span>, viewWidth, viewHeight);
+
+<span class="kw">for</span> (<span class="kw">let</span> r = <span class="num">0</span>; r &lt; rings.length; r++) {
+  <span class="kw">const</span> ring = rings[r];
+  <span class="kw">if</span> (ring.radius * ringScale &lt; innerCutoffR) <span class="kw">continue</span>;
+  <span class="kw">const</span> angle = phase * ring.speed * ring.dir;
+  <span class="kw">const</span> cos = Math.<span class="fn">cos</span>(angle) * scaledDpr;
+  <span class="kw">const</span> sin = Math.<span class="fn">sin</span>(angle) * scaledDpr;
+  ctx.<span class="fn">setTransform</span>(cos, sin, -sin, cos, cx * dpr, cy * dpr);
+  ctx.<span class="fn">drawImage</span>(ring.canvas, -ring.halfLogical, -ring.halfLogical, ring.logicalSize, ring.logicalSize);
+}
+<span class="cmt">// Shared loop controller (canvasSetup.ts): dprCap = 1.5, pauseOffscreen = true (rootMargin: '140px 0px')</span></pre>
+    </div>
+
+    <h2>3.2 Scroll-Choreographed Dive-In Portal &amp; <code>CLICK &amp; HOLD</code> Physics (<code>HeroSection.tsx</code>)</h2>
+    <p>
+      On desktop (<code>&gt;= 960px</code>), <code>HeroSection</code> mounts inside a <code>250vh</code> sticky track
+      (<code>.dive-hero-stage</code>) overlapped by <code>.hours-track</code> (<code>margin-top: -250vh; height: 380vh</code>).
+      Scroll progress <code>0.0 → 1.0</code> across the <code>150vh</code> dive span drives two synchronized phases:
+    </p>
+    <ul>
+      <li><strong>Phase 1 (<code>0.0 → 0.38</code>) — Right-Half Expansion</strong>: <code>.hero-right</code> (full-viewport width, initially clipped to <code>inset(0 0 0 50%)</code>) expands leftward to <code>inset(0 0 0 0%)</code>. Simultaneously, canvas center <code>cx</code> glides from <code>0.75 * width</code> to <code>0.50 * width</code> and <code>scaleMultiplier</code> eases from <code>0.72 → 1.0</code>.</li>
+      <li><strong>Phase 2 (<code>0.38 → 1.0</code>) — Spiral Zoom &amp; Arrival Portal</strong>: <code>.hero-spiral-scale</code> zooms <code>scale(1 → 3.2)</code> while <code>HoursBreakdownSection</code> opens <code>.hours-sticky</code> via <code>clip-path: circle(0% → 115% at 50% 50%)</code>. At <code>progress &gt;= 0.98</code>, pointer-events pass cleanly from the Hero layer to Hours (and Hero sets <code>visibility: hidden</code> at <code>1.0</code>).</li>
+      <li><strong><code>CLICK &amp; HOLD</code> State Machine</strong>: Hovering shows the cursor-following <code>.hero-hold-pill</code> (<code>translate3d</code>). Pressing down sets <code>isHolding = true</code> (label: <code>KEEP HOLDING</code>), transitioning to <code>RELEASE</code> after <code>600ms</code>. Exponential damping (<code>4.5</code> attack / <code>3.2</code> release) drives <code>holdIntensity</code> in <code>[0, 1]</code>, compressing rings radially (<code>1 - holdIntensity * 0.38</code>) while integrating angular velocity smoothly (<code>phase += dt * 0.24 * (1 + holdIntensity * 3.6)</code>).</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/components/HeroSection.tsx &amp; HoursBreakdownSection.tsx (Dive Portal Sync)</span>
+        <span class="code-lang">TypeScript</span>
+      </div>
+<pre><span class="cmt">// HeroSection.tsx: Phase 1 width expansion + Phase 2 zoom (zero React re-renders)</span>
+<span class="kw">const</span> expandT = Math.<span class="fn">min</span>(<span class="num">1</span>, progress / <span class="num">0.38</span>);
+rightEl.style.clipPath = <span class="str">`inset(0 0 0 ${((1 - expandT) * 50).toFixed(3)}%)`</span>;
+<span class="kw">const</span> scaleT = progress &lt;= <span class="num">0.38</span> ? <span class="num">0</span> : (progress - <span class="num">0.38</span>) / <span class="num">0.62</span>;
+scaleEl.style.transform = <span class="str">`scale(${(1 + scaleT * 2.2).toFixed(4)})`</span>;
+
+<span class="cmt">// HoursBreakdownSection.tsx: Synchronized circular arrival portal</span>
+<span class="kw">const</span> portalRadiusPct = (diveProgress &lt;= <span class="num">0.38</span> ? <span class="num">0</span> : (diveProgress - <span class="num">0.38</span>) / <span class="num">0.62</span>) * <span class="num">115</span>;
+stickyEl.style.clipPath = portalRadiusPct &gt;= <span class="num">114</span> ? <span class="str">'none'</span> : <span class="str">`circle(${portalRadiusPct.toFixed(2)}% at 50% 50%)`</span>;
+stickyEl.style.pointerEvents = diveProgress &gt;= <span class="num">0.98</span> ? <span class="str">'auto'</span> : <span class="str">'none'</span>;</pre>
+    </div>
+
+    <h2>3.3 Offscreen-Cached Sculpted 3D Glyph Field + Radial Glitch Shockwave (<code>FeaturesSection.tsx</code>)</h2>
+    <p>
+      <code>FeaturesSection.tsx</code> eliminates full-viewport glyph loops by splitting rendering into two layers:
+      (1) an offscreen <code>bgCache</code> canvas baking the entire <code>#191919</code> background and dim
+      <code>10×14px</code> monospace grid (<code>DIM_SHADES</code>) once per resize, blitted in <strong>1 <code>drawImage()</code></strong>;
+      and (2) a bounded loop strictly inside the <code>R * 1.12</code> bounding box around <code>(cx, cy)</code>
+      (<code>0.68 * width</code> desktop, <code>R = 0.34 * minDim</code>).
+    </p>
+    <p>
+      <code>evalSculptedShape()</code> evaluates three procedural 3D SDF sculptures: <strong>0</strong> (Organic Crescent /
+      Torus Wave with hollow center mask), <strong>1</strong> (Twisted Double-Strand Möbius Ribbon), and <strong>2</strong>
+      (Tilted 3D Meridian/Parallel Sphere with rim lighting). Clicking anywhere triggers a <code>0.75s</code> cubic morph
+      to <code>(toShape + 1) % 3</code> and launches an expanding radial scramble shockwave (<code>0.85s</code>,
+      <code>bandHalf = 42px</code>, cycling <code>SCRAMBLE_CHARS</code> at <code>26 Hz</code>), tracked by a borderless
+      <code>54×22px</code> white <code>CLICK</code> pill (<code>0.22</code> lerp, no stroked circle border).
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/components/FeaturesSection.tsx (2-Layer Offscreen Cache + Bounding-Box 3D SDF)</span>
+        <span class="code-lang">TypeScript</span>
+      </div>
+<pre><span class="cmt">// 1. Blit static dim monospace field in 1 GPU call, then shade ONLY the 3D bounding box</span>
+ctx.<span class="fn">setTransform</span>(<span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>);
+ctx.<span class="fn">drawImage</span>(bgCache, <span class="num">0</span>, <span class="num">0</span>);
+ctx.<span class="fn">setTransform</span>(dpr, <span class="num">0</span>, <span class="num">0</span>, dpr, <span class="num">0</span>, <span class="num">0</span>);
+
+<span class="kw">const</span> boxPad = R * <span class="num">1.12</span>;
+<span class="kw">for</span> (<span class="kw">let</span> r = minR; r &lt;= maxR; r++) {
+  <span class="kw">for</span> (<span class="kw">let</span> c = minC; c &lt;= maxC; c++) {
+    <span class="kw">const</span> sample = isMorphing ? <span class="fn">lerpShape</span>(fromShape, toShape, nx, ny, t, morphEased)
+                              : <span class="fn">evalSculptedShape</span>(toShape, nx, ny, t);
+    <span class="kw">if</span> (sample.mask) { ctx.<span class="fn">fillStyle</span> = <span class="str">'#191919'</span>; ctx.<span class="fn">fillRect</span>(c*<span class="num">10</span>, r*<span class="num">14</span>, <span class="num">10</span>, <span class="num">14</span>); <span class="kw">continue</span>; }
+    <span class="kw">if</span> (sample.lum &gt; <span class="num">0.06</span>) { <span class="cmt">/* mask dim glyph + fillText(ch) at WHITE_ALPHAS[alphaIdx] */</span> }
+  }
+}</pre>
+    </div>
+
+    <h2>3.4 Dithered <code>PixelSeam</code> Curtains &amp; ASCII Halftone Cards (<code>ShowcaseSection.tsx</code>)</h2>
+    <p>
+      <code>PixelSeam.tsx</code> bridges light (<code>#f1eee7</code>) and dark (<code>#191919</code> / <code>#1b1b1b</code> /
+      <code>#232323</code>) sections using <code>10×10px</code> cells at <code>18 fps</code>, comparing a deterministic 2D
+      hash against a sine-modulated row progress threshold while stamping sparse token fragments (<code>AGENTS.MD</code>,
+      <code>NEXT 16.X</code>, <code>DRIFT: 0</code>). Meanwhile, <code>ShowcaseSection.tsx</code> quantizes 12 math
+      patterns onto <code>' .,:;ox%#@'</code> using <code>staticUntilActive</code> (paused offscreen/idle, accelerating on
+      hover and highlighting peak cells <code>lum &gt; 0.84</code> in <code>#ff9100</code>).
+    </p>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 04 — RECEIPTS, RESURFACE IRIS & INTERACTIVE UI PATTERNS
+       ====================================================================== -->
+  <section class="chapter">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 04 — RECEIPTS, IRIS &amp; INTERACTIVE UI</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">04</div>
+      <div>
+        <div class="chapter-eyebrow">Scroll Telemetry &amp; Component Architecture</div>
+        <h1 class="chapter-title">Thermal ASCII Receipt, Resurface Iris &amp; Live Minimap</h1>
+        <p class="chapter-deck">
+          Zero-jank scroll scrubbers, FAQ-to-iris pixel curtains, cached wireframe minimaps, and the embedded Repo IDE.
+        </p>
+      </div>
+    </div>
+
+    <h2>4.1 Thermal-Printer Scroll-Scrubbed ASCII Receipt (<code>HoursBreakdownSection.tsx</code>)</h2>
+    <p>
+      Once <code>diveProgress</code> reaches <code>1.0</code>, the remaining <code>230vh</code> of <code>.hours-track</code>
+      scrubs <code>hoursProgress</code> (<code>0.0 → 1.0</code>) without per-pixel React re-renders:
+    </p>
+    <ul>
+      <li><strong>Thermal Paper Unroll</strong>: Inside <code>.hours-receipt-viewport</code> (<code>max-height: min(68vh, 560px)</code>), the <code>+---+</code> / <code>|</code> ASCII-framed <code>ESTIMATE / NEVER QUOTED</code> receipt feeds upward via GPU <code>translate3d(0, ${(1 - unrollT) * maxOffset}px, 0)</code> (<code>unrollT = min(1, hoursProgress / 0.9)</code>, retaining <code>78px</code> header).</li>
+      <li><strong>Direct-DOM Progress Thumb</strong>: <code>.hours-progress-thumb</code> (<code>width: 24%</code>) glides along the baseline rule via <code>translate3d(${hoursProgress * 316}%, 0, 0)</code>.</li>
+      <li><strong>Discrete Odometer &amp; Single-Row Highlight</strong>: Mapping <code>hoursProgress</code> across <code>0.05 → 0.93</code> computes <code>nextRow</code> (<code>-1</code> or <code>0..TOTAL_ROWS - 1</code>). React state updates <em>only</em> when <code>nextRow !== prevRowRef.current</code>, inverting that single <code>.hours-sub-row.is-active</code> row (<code>#232323</code> bg / <code>#f1eee7</code> ink) and rolling the giant <code>OdometerNumber</code> drum (<code>~00 → ~08 → ~16 → ~24 → ~32 → ~40</code>). Hovering/clicking any row enables <code>manualLock</code> until pointer exit.</li>
+    </ul>
+
+    <h2>4.2 FAQ-to-Pre-Footer Pixel Curtain &amp; Sticky Resurface Iris (<code>FaqSection.tsx</code> + <code>PreFooterEyeSection.tsx</code>)</h2>
+    <p>
+      Because <code>#faq</code> omits <code>contain: layout style paint</code>, its left column (<code>.faq-sticky</code>,
+      <code>top: 110px</code>) stays pinned while the right accordion expands via CSS <code>grid-template-rows: 0fr → 1fr</code>.
+      Exiting <code>#faq</code>, a dark pixel-block curtain (<code>&lt;PixelSeam lightColor="#1b1b1b" darkColor="#232323" height={110} /&gt;</code>)
+      transitions seamlessly into the <code>195vh</code> <code>.eye-track</code> orbital spiral stage:
+    </p>
+    <ul>
+      <li><strong><code>0.0 → 0.12</code> (Pinhole Dot)</strong>: The centered <code>#f1eee7</code> circle holds at an <code>8px</code> pinhole (<code>PINHOLE_SCALE = 8 / 370 ≈ 0.0216</code>).</li>
+      <li><strong><code>0.12 → 0.85</code> (Resurface Iris Expansion)</strong>: <code>expandT = clamp01((progress - 0.12) / 0.73)</code> eased by <code>1 - (1 - expandT)^2.2</code> scales <code>.eye-iris</code> from <code>0.0216 → 1</code> (full <code>370px</code> diameter) while opening the background spiral <code>1.0 → 1.24</code> and setting <code>innerCutoffR = (370 * 0.5 * irisScale) - 6</code> so inner text rings vanish cleanly behind the circle.</li>
+      <li><strong><code>0.42 → 0.82</code> (Delayed Copy Fade &amp; Pointer Gating)</strong>: <code>.eye-iris-content</code> fades <code>opacity</code> from <code>0 → 1</code>, enabling <code>pointerEvents = contentOpacity &gt; 0.5 ? 'auto' : 'none'</code> so hidden CTAs never trap clicks. A final <code>140px</code> <code>dark-to-light</code> <code>&lt;PixelSeam&gt;</code> closes back into the <code>#f1eee7</code> footer.</li>
+    </ul>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 540 96" width="100%" height="78" xmlns="http://www.w3.org/2000/svg">
+        <!-- Dive-In Portal -->
+        <rect x="6" y="8" width="256" height="80" rx="3" fill="#232323" />
+        <text x="16" y="22" fill="#ff9100" font-family="monospace" font-size="6.8" font-weight="700">DIVE-IN PORTAL (.dive-hero-stage 250vh)</text>
+        <line x1="16" y1="42" x2="250" y2="42" stroke="rgba(241,238,231,0.25)" stroke-width="1.2" />
+        <circle cx="16" cy="42" r="3" fill="#ff9100" />
+        <circle cx="105" cy="42" r="3" fill="#ff9100" />
+        <circle cx="248" cy="42" r="3" fill="#ff9100" />
+        <text x="16" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.0</text>
+        <text x="100" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.38</text>
+        <text x="236" y="34" fill="#f1eee7" font-family="monospace" font-size="6">1.0</text>
+        <text x="16" y="57" fill="rgba(241,238,231,0.8)" font-family="monospace" font-size="6">inset(50%→0%)</text>
+        <text x="105" y="57" fill="rgba(241,238,231,0.8)" font-family="monospace" font-size="6">spiral 1→3.2x + circle(0→115%)</text>
+        <text x="16" y="75" fill="#9cdcfe" font-family="monospace" font-size="6">→ Handoff at 0.98 to 380vh Thermal Receipt</text>
+
+        <!-- Resurface Iris -->
+        <rect x="278" y="8" width="256" height="80" rx="3" fill="#232323" />
+        <text x="288" y="22" fill="#ff9100" font-family="monospace" font-size="6.8" font-weight="700">RESURFACE IRIS (.eye-track 195vh)</text>
+        <line x1="288" y1="42" x2="522" y2="42" stroke="rgba(241,238,231,0.25)" stroke-width="1.2" />
+        <circle cx="288" cy="42" r="3" fill="#ff9100" />
+        <circle cx="318" cy="42" r="3" fill="#ff9100" />
+        <circle cx="395" cy="42" r="3" fill="#f1eee7" />
+        <circle cx="486" cy="42" r="3" fill="#ff9100" />
+        <text x="288" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.0</text>
+        <text x="313" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.12</text>
+        <text x="390" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.42</text>
+        <text x="478" y="34" fill="#f1eee7" font-family="monospace" font-size="6">0.85</text>
+        <text x="288" y="57" fill="rgba(241,238,231,0.8)" font-family="monospace" font-size="6">8px dot</text>
+        <text x="332" y="57" fill="rgba(241,238,231,0.8)" font-family="monospace" font-size="6">scale(0.0216→1) to 370px</text>
+        <text x="288" y="75" fill="#9cdcfe" font-family="monospace" font-size="6">Copy fade 0.42→0.82 • pointerEvents &gt;0.5</text>
+      </svg>
+      <div class="diagram-caption">FIG 02 — SCROLL PROGRESS CHOREOGRAPHY: DIVE-IN PORTAL (TOP) &amp; RESURFACE IRIS (BOTTOM)</div>
+    </div>
+
+    <h2>4.3 Live Viewport Wireframe Mini-Screen (<code>ScrollMinimap.tsx</code>)</h2>
+    <p>
+      Fixed at top-right (<code>112×63px</code>, <code>16:9</code>, hidden below <code>1120px</code>),
+      <code>ScrollMinimap.tsx</code> renders a live architectural wireframe of the current viewport onto a DPR-aware
+      <code>&lt;canvas&gt;</code> overlaid with a 5-second CSS scanline (<code>minimapScan</code>). To guarantee zero
+      scroll-time overhead, it performs <strong>zero <code>querySelectorAll</code> calls and zero React <code>setState</code>
+      updates on scroll</strong>:
+    </p>
+    <ul>
+      <li><strong>Cached Node Discovery</strong>: <code>refreshCache()</code> queries <code>[data-minimap]</code> elements once on mount and on <code>ResizeObserver(document.body)</code>.</li>
+      <li><strong>3-Pass Proportional Projection</strong>: On RAF-coalesced scroll/resize, each cached node's live <code>getBoundingClientRect()</code> scales by <code>sx = 112 / vw</code> and <code>sy = 63 / vh</code> across three Z-ordered passes: (1) <code>dark-panel</code> / <code>light-panel</code> (respecting <code>data-minimap-clip-left</code>), (2) <code>card</code> / <code>receipt</code> / <code>ide</code> / <code>iris</code> containers, and (3) <code>heading</code> / <code>button</code> / <code>text</code> blocks, all clipped inside <code>ctx.arc(...)</code> when <code>data-minimap-portal &lt; 105</code>. Clicking advances one viewport (<code>0.92 * winH</code>).</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/components/ScrollMinimap.tsx &amp; PreFooterEyeSection.tsx</span>
+        <span class="code-lang">TypeScript Snippets</span>
+      </div>
+<pre><span class="cmt">// ScrollMinimap.tsx: Cached nodes mapped proportionally via getBoundingClientRect() (0 setState)</span>
+<span class="kw">const</span> sx = <span class="num">112</span> / (window.innerWidth || <span class="num">1</span>), sy = <span class="num">63</span> / (window.innerHeight || <span class="num">1</span>);
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; cachedNodes.length; i++) {
+  <span class="kw">const</span> rect = cachedNodes[i].<span class="fn">getBoundingClientRect</span>();
+  <span class="kw">if</span> (rect.bottom &lt;= <span class="num">0</span> || rect.top &gt;= vh) <span class="kw">continue</span>; <span class="cmt">// bucket into panels / containers / blocks</span>
+}
+
+<span class="cmt">// PreFooterEyeSection.tsx: Resurface Iris scale + delayed copy opacity + pointer gating</span>
+<span class="kw">const</span> easedExpand = <span class="num">1</span> - Math.<span class="fn">pow</span>(<span class="num">1</span> - <span class="fn">clamp01</span>((progress - <span class="num">0.12</span>) / <span class="num">0.73</span>), <span class="num">2.2</span>);
+<span class="kw">const</span> irisScale = (<span class="num">8</span> / <span class="num">370</span>) + easedExpand * (<span class="num">1</span> - <span class="num">8</span> / <span class="num">370</span>);
+<span class="kw">const</span> contentOpacity = <span class="fn">clamp01</span>((progress - <span class="num">0.42</span>) / <span class="num">0.4</span>);
+contentEl.style.pointerEvents = contentOpacity &gt; <span class="num">0.5</span> ? <span class="str">'auto'</span> : <span class="str">'none'</span>;</pre>
+    </div>
+
+    <h2>4.4 Embedded Repo IDE, README Drawer, Ticket Pricing &amp; Native <code>&lt;dialog&gt;</code></h2>
+    <div class="two-col">
+      <div class="spec-card">
+        <div class="spec-card-title">RepoIdeSection &amp; ReadmeDrawer</div>
+        <p style="font-size: 7.8pt; margin-bottom: 3.5pt;">
+          <strong>RepoIdeSection.tsx</strong> inspects Next.js &amp; Astro trees with a zero-dependency tokenizer,
+          clickable <code>3px</code> code minimap, virtual CLI (<code>help</code>, <code>ls</code>, <code>tree</code>,
+          <code>git log</code>, <code>plop</code>), and global <code>Ctrl/Cmd+K</code> &amp; <code>Ctrl/Cmd+J</code> shortcuts.
+        </p>
+        <p style="font-size: 7.8pt; margin-bottom: 0;">
+          <strong>ReadmeDrawer.tsx</strong> slides out a <code>#dedede</code> panel with <code>data-lenis-prevent</code>
+          so wheel events stay scoped inside the drawer while preserving smooth body scrolling.
+        </p>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-title">Pricing Switcher, ReelModal &amp; Footer</div>
+        <p style="font-size: 7.8pt; margin-bottom: 3.5pt;">
+          <strong>PricingSection.tsx</strong> renders the <code>40% / 1fr</code> ticket card (<code>--notch-r: 14px</code>)
+          with edition toggle animating <code>OdometerNumber</code> drums (<code>€549 → €299</code>).
+        </p>
+        <p style="font-size: 7.8pt; margin-bottom: 0;">
+          <strong>ReelModal.tsx</strong> uses native <code>dialog.showModal()</code>; <strong>FooterSection.tsx</strong>
+          sets <code>noValidate</code> with regex checks and <code>role="alert"</code> error announcements.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 05 — DESIGN-LOOP SKILLS & AI CRAFT WORKFLOWS
+       ====================================================================== -->
+  <section class="chapter">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 05 — AI CRAFT &amp; CRITIQUE WORKFLOWS</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">05</div>
+      <div>
+        <div class="chapter-eyebrow">Agentic Design Engineering</div>
+        <h1 class="chapter-title">Design-Loop Skills &amp; AI Craft Workflows</h1>
+        <p class="chapter-deck">
+          Honest tradeoffs across six modern UI skill kits and a disciplined 3-step stacked pipeline for shipping non-generic interfaces.
+        </p>
+      </div>
+    </div>
+
+    <h2>5.1 Why Single-Pass AI UI Generation Drifts Toward "Slop"</h2>
+    <p>
+      When a single LLM context both generates and reviews its own UI, it suffers from <em>self-approval bias</em>:
+      defaulting to centered purple/indigo gradients, generic 3-column icon cards, inconsistent spacing scales, and
+      dead hover states. Overcoming this requires separating <strong>art direction</strong>, <strong>adversarial
+      visual critique</strong>, and <strong>deterministic hygiene audits</strong> into distinct stages.
+    </p>
+
+    <h2>5.2 Comparative Evaluation of AI Design Skills</h2>
+    <table style="font-size: 7.3pt; margin: 4pt 0 6pt;">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Skill / Toolkit</th>
+          <th style="width: 30%;">Core Mechanism</th>
+          <th style="width: 26%;">Best Used For</th>
+          <th style="width: 22%;">Practical Tradeoff</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ItsssssJack/design-loop</code></td>
+          <td>Adapted from Matt Shumer&apos;s &ldquo;Gauntlet Loop&rdquo;: pairs <strong>1 Builder</strong> with <strong>3 independent fresh-context Critics</strong> evaluating rendered screenshots.</td>
+          <td>Flagship hero pages, editorial landing pages, signature interactive showcases.</td>
+          <td>High token &amp; latency cost; overkill for routine CRUD tables or admin forms.</td>
+        </tr>
+        <tr>
+          <td><code>pbakaus/impeccable</code></td>
+          <td>Deep CLI + hook toolkit (<code>/impeccable init</code>, <code>critique</code>, <code>audit</code>, <code>polish</code>, <code>bolder</code>) with a <strong>63-rule deterministic &ldquo;AI slop&rdquo; detector</strong>.</td>
+          <td>Auditing, hardening, and refactoring existing production UIs &amp; PRs.</td>
+          <td>Requires setup; rules enforce hygiene and restraint more than inventing radical art direction.</td>
+        </tr>
+        <tr>
+          <td><code>anthropics/skills/frontend-design</code></td>
+          <td>Lightweight baseline <code>SKILL.md</code> forcing concrete aesthetic direction, typography choices, and banning generic gradients.</td>
+          <td>Fast zero-overhead baseline across every greenfield frontend prompt.</td>
+          <td>Broad guardrails only; lacks deep multi-screen token libraries or motion specifics.</td>
+        </tr>
+        <tr>
+          <td><code>Leonxlnx/taste-skill</code></td>
+          <td>Opinionated editorial art-direction prompts emphasizing bold typographic contrast, asymmetric layouts, and restraint.</td>
+          <td>Visually striking marketing sites, developer tools, and portfolio launches.</td>
+          <td>Can over-stylize utilitarian workflows if not scoped to brand surfaces.</td>
+        </tr>
+        <tr>
+          <td><code>nextlevelbuilder/ui-ux-pro-max-skill</code></td>
+          <td>Searchable reference library covering <strong>192+ palettes</strong>, <strong>74 font pairings</strong>, and <strong>120 UX rules</strong>.</td>
+          <td>Large multi-screen SaaS apps needing consistent cross-page UX conventions.</td>
+          <td>Reference lookup adds prompt overhead if your token system is already locked.</td>
+        </tr>
+        <tr>
+          <td><code>emilkowalski/skills</code></td>
+          <td>Focused motion engineering rules: spring physics, <code>cubic-bezier</code> curves, interruptible transitions, tactile feedback.</td>
+          <td>Micro-interactions, drawers, buttons, modals, and state transitions.</td>
+          <td>Motion-specialized; pair with a layout/typography skill for full-page design.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5.3 Recommended 3-Step Stacked Workflow</h2>
+    <p>
+      Instead of relying on one monolithic prompt, stack specialized skills in sequence so each stage enforces a
+      different invariant without fighting the others:
+    </p>
+
+    <div class="diagram-card" style="padding: 6pt 8pt; margin: 4pt 0 6pt;">
+      <svg viewBox="0 0 540 105" width="100%" height="70" xmlns="http://www.w3.org/2000/svg">
+        <!-- Step 1 -->
+        <rect x="6" y="10" width="156" height="84" rx="4" fill="#232323" />
+        <text x="16" y="26" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">STEP 01 // DIRECTION</text>
+        <text x="16" y="42" fill="#f1eee7" font-family="sans-serif" font-size="9.5" font-weight="600">frontend-design / taste-skill</text>
+        <text x="16" y="58" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">Lock palette polarity, type scale,</text>
+        <text x="16" y="70" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">&amp; spatial rhythm before coding.</text>
+        <text x="16" y="84" fill="#ff9100" font-family="monospace" font-size="6.8">+ emilkowalski/skills (motion)</text>
+
+        <path d="M166 52 L186 52" stroke="#232323" stroke-width="1.5" />
+        <polygon points="186,48 193,52 186,56" fill="#ff9100" />
+
+        <!-- Step 2 -->
+        <rect x="196" y="10" width="156" height="84" rx="4" fill="#232323" />
+        <text x="206" y="26" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">STEP 02 // GAUNTLET CRITIQUE</text>
+        <text x="206" y="42" fill="#f1eee7" font-family="sans-serif" font-size="9.5" font-weight="600">design-loop (1 + 3 Critics)</text>
+        <text x="206" y="58" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">Fresh-context critics inspect</text>
+        <text x="206" y="70" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">live Playwright renders at 1440/390.</text>
+        <text x="206" y="84" fill="#ff9100" font-family="monospace" font-size="6.8">ELIMINATES SELF-APPROVAL BIAS</text>
+
+        <path d="M356 52 L376 52" stroke="#232323" stroke-width="1.5" />
+        <polygon points="376,48 383,52 376,56" fill="#ff9100" />
+
+        <!-- Step 3 -->
+        <rect x="386" y="10" width="148" height="84" rx="4" fill="#232323" />
+        <text x="396" y="26" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">STEP 03 // HYGIENE AUDIT</text>
+        <text x="396" y="42" fill="#f1eee7" font-family="sans-serif" font-size="9.5" font-weight="600">impeccable (63-Rule Scan)</text>
+        <text x="396" y="58" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">Deterministic slop check, contrast,</text>
+        <text x="396" y="70" fill="rgba(241,238,231,0.75)" font-family="sans-serif" font-size="7.5">a11y focus &amp; /polish pass.</text>
+        <text x="396" y="84" fill="#ff9100" font-family="monospace" font-size="6.8">CI-READY BEFORE MERGE</text>
+      </svg>
+      <div class="diagram-caption">FIG 03 — THREE-STEP STACKED WORKFLOW BALANCING ART DIRECTION, FRESH CRITIQUE &amp; DETERMINISTIC AUDITS</div>
+    </div>
+
+    <div class="callout" style="padding: 7pt 10pt; margin: 6pt 0;">
+      <div class="callout-title">Practical Rule of Thumb</div>
+      <p style="margin-bottom: 0; font-size: 8.3pt;">
+        Reserve <code>design-loop</code> for high-leverage brand surfaces (Hero, Pricing, Interactive Canvas showcases)
+        where visual craft differentiates the product. Run <code>impeccable</code> on every PR—its 63 deterministic
+        checks catch contrast slips, orphan wrappers, and cliché styling for a fraction of the token budget.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CHAPTER 06 — BLUEPRINT FOR A LOCAL WIX-STYLE VISUAL BUILDER & 3D SANDBOX
+       ====================================================================== -->
+  <section class="chapter">
+    <div class="page-running-bar">
+      <span>THE CONTENT ARCHITECTURE // DESIGN HANDBOOK</span>
+      <span>CHAPTER 06 — VISUAL BUILDER &amp; 3D SANDBOX BLUEPRINT</span>
+    </div>
+
+    <div class="chapter-header">
+      <div class="chapter-num">06</div>
+      <div>
+        <div class="chapter-eyebrow">Engineering Architecture Blueprint</div>
+        <h1 class="chapter-title">Local Visual Builder &amp; 3D/Transition Sandbox</h1>
+        <p class="chapter-deck">
+          End-to-end architecture for a local Wix-style editor that prototypes scroll choreography and Three.js shaders and compiles to clean React + CSS.
+        </p>
+      </div>
+    </div>
+
+    <h2>6.1 Recommended Local-First Stack</h2>
+    <p>
+      Building a visual sandbox for testing page transitions and WebGL scenes requires strict isolation between
+      <strong>editor chrome</strong> and the <strong>live rendered document</strong> so editor overlays never pollute
+      canvas coordinates or CSS cascade rules:
+    </p>
+    <ul>
+      <li><strong>Shell &amp; State</strong>: React 19 + Vite + Tailwind v4 + <strong>Zustand</strong> with <strong>Immer</strong> (structural sharing + <code>produceWithPatches</code> for instant <code>Ctrl+Z</code> / <code>Ctrl+Shift+Z</code> undo/redo).</li>
+      <li><strong>Sandboxed Artboard</strong>: An isolated <code>&lt;iframe&gt;</code> running the preview runtime, synchronized over a typed <code>window.postMessage</code> RPC bridge (<code>SYNC_AST</code>, <code>SELECT_NODE</code>, <code>SCRUB_TIMELINE</code>).</li>
+      <li><strong>Transitions &amp; Scroll</strong>: <code>motion</code> (springs &amp; layout animations) paired with a deterministic timeline scrubber (<code>0..1</code> normalized progress or millisecond playhead) for testing <code>cubic-bezier</code> curves and scroll triggers.</li>
+      <li><strong>3D &amp; Shaders</strong>: <code>@react-three/fiber</code> + <code>@react-three/drei</code> + custom GLSL <code>ShaderMaterial</code> nodes whose uniforms (<code>uTime</code>, <code>uScroll</code>, <code>uAccent</code>) bind directly to inspector sliders.</li>
+    </ul>
+
+    <div class="diagram-card" style="padding: 7pt 9pt; margin: 5pt 0 7pt;">
+      <svg viewBox="0 0 540 132" width="100%" height="98" xmlns="http://www.w3.org/2000/svg">
+        <!-- Editor State -->
+        <rect x="6" y="14" width="148" height="104" rx="4" fill="#232323" />
+        <text x="16" y="31" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">EDITOR STATE</text>
+        <text x="16" y="47" fill="#f1eee7" font-family="sans-serif" font-size="9" font-weight="600">Zustand + Immer AST</text>
+        <text x="16" y="63" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Patch Undo/Redo Stack</text>
+        <text x="16" y="76" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Layer Tree &amp; Breakpoints</text>
+        <text x="16" y="89" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Keyframe &amp; Easing Graph</text>
+        <text x="16" y="102" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• GLSL Uniform Bindings</text>
+
+        <!-- RPC Bridge -->
+        <line x1="158" y1="54" x2="196" y2="54" stroke="#232323" stroke-width="1.5" />
+        <polygon points="196,50 203,54 196,58" fill="#ff9100" />
+        <line x1="203" y1="78" x2="165" y2="78" stroke="#5b5a56" stroke-width="1.2" stroke-dasharray="3 2" />
+        <polygon points="165,74 158,78 165,82" fill="#5b5a56" />
+        <text x="180" y="46" text-anchor="middle" fill="#232323" font-family="monospace" font-size="6.5" font-weight="700">postMessage</text>
+        <text x="180" y="92" text-anchor="middle" fill="#5b5a56" font-family="monospace" font-size="6.2">RECTS / HOVER</text>
+
+        <!-- Preview Iframe -->
+        <rect x="206" y="14" width="160" height="104" rx="4" fill="#191919" stroke="#ff9100" stroke-width="1" />
+        <text x="216" y="31" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">SANDBOXED IFRAME</text>
+        <text x="216" y="47" fill="#f1eee7" font-family="sans-serif" font-size="9" font-weight="600">R3F + Motion Runtime</text>
+        <text x="216" y="63" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Isolated CSS Tokens</text>
+        <text x="216" y="76" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Scrubbable Motion Engine</text>
+        <text x="216" y="89" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Three.js WebGL Canvas</text>
+        <text x="216" y="102" fill="rgba(241,238,231,0.75)" font-family="monospace" font-size="7">• Selection Gizmo Overlay</text>
+
+        <!-- Export Arrow -->
+        <line x1="370" y1="66" x2="404" y2="66" stroke="#232323" stroke-width="1.5" />
+        <polygon points="404,62 411,66 404,70" fill="#ff9100" />
+        <text x="390" y="57" text-anchor="middle" fill="#232323" font-family="monospace" font-size="6.5" font-weight="700">COMPILE</text>
+
+        <!-- Code Exporter -->
+        <rect x="414" y="14" width="120" height="104" rx="4" fill="#232323" />
+        <text x="424" y="31" fill="#ff9100" font-family="monospace" font-size="7.5" font-weight="700">CODE EXPORTER</text>
+        <text x="424" y="47" fill="#f1eee7" font-family="sans-serif" font-size="9" font-weight="600">AST → Clean Files</text>
+        <text x="424" y="63" fill="#dfd1b0" font-family="monospace" font-size="7">→ Page.tsx (JSX)</text>
+        <text x="424" y="76" fill="#dfd1b0" font-family="monospace" font-size="7">→ tokens.css</text>
+        <text x="424" y="89" fill="#dfd1b0" font-family="monospace" font-size="7">→ Scene3D.tsx (R3F)</text>
+        <text x="424" y="102" fill="rgba(241,238,231,0.65)" font-family="monospace" font-size="6.5">ZERO RUNTIME LOCK-IN</text>
+      </svg>
+      <div class="diagram-caption">FIG 04 — LOCAL VISUAL BUILDER DATAFLOW: ZUSTAND AST ↔ SANDBOXED IFRAME ↔ CLEAN REACT/CSS COMPILER</div>
+    </div>
+
+    <h2>6.2 Scene Graph &amp; Component JSON Schema (AST)</h2>
+    <p>
+      Represent the document as a flat normalized node map (<code>Record&lt;string, SceneNode&gt;</code>) rather than
+      deeply nested arrays so re-parenting, undo patches, and inspector updates execute in <code>O(1)</code> time.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/schema/sceneAst.ts</span>
+        <span class="code-lang">TypeScript AST Schema</span>
+      </div>
+<pre><span class="kw">export type</span> Breakpoint = <span class="str">'desktop'</span> | <span class="str">'tablet'</span> | <span class="str">'mobile'</span>;
+<span class="kw">export interface</span> TransitionSpec {
+  id: string; trigger: <span class="str">'mount'</span> | <span class="str">'hover'</span> | <span class="str">'scroll'</span>; durationMs: number;
+  easing: [number, number, number, number]; <span class="cmt">// e.g. [0.23, 1, 0.32, 1]</span>
+  scrollRange?: [number, number];           <span class="cmt">// normalized [start, end]</span>
+  keyframes: Array&lt;{ offset: number; props: Record&lt;string, string | number&gt; }&gt;;
+}
+<span class="kw">export interface</span> ThreeSceneConfig {
+  cameraFov: number; cameraPos: [number, number, number];
+  meshes: Array&lt;{ id: string; geometry: <span class="str">'box'</span> | <span class="str">'icosahedron'</span> | <span class="str">'plane'</span>;
+    shader?: { vertex: string; fragment: string; uniforms: Record&lt;string, number&gt; }; }&gt;;
+}
+<span class="kw">export interface</span> SceneNode {
+  id: string; kind: <span class="str">'section'</span> | <span class="str">'text'</span> | <span class="str">'button'</span> | <span class="str">'r3f-canvas'</span>;
+  parentId: string | <span class="kw">null</span>; children: string[];
+  styles: Partial&lt;Record&lt;Breakpoint, Record&lt;string, string&gt;&gt;&gt;;
+  transitions: TransitionSpec[]; threeConfig?: ThreeSceneConfig;
+}</pre>
+    </div>
+
+    <h2>6.3 Three-Pane Visual Editor UX</h2>
+    <div class="two-col">
+      <div class="spec-card">
+        <div class="spec-card-title">Left Rail &amp; Center Artboard</div>
+        <ul style="margin-bottom: 0; font-size: 8pt;">
+          <li><strong>Layer Tree &amp; Palette</strong>: Drag-and-drop sections, ticket buttons, procedural canvases, and R3F 3D blocks.</li>
+          <li><strong>Responsive Viewport Bar</strong>: Instant <code>1440px</code> / <code>768px</code> / <code>390px</code> iframe width toggles.</li>
+          <li><strong>Selection Gizmos &amp; Scrubber</strong>: Bounding boxes reported via <code>ResizeObserver</code> in the iframe; bottom timeline bar scrubs transitions frame-by-frame.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-title">Right Contextual Inspector</div>
+        <ul style="margin-bottom: 0; font-size: 8pt;">
+          <li><strong>Token Pickers</strong>: Binds directly to <code>--color-*</code> and <code>--text-*</code> variables instead of raw hex chaos.</li>
+          <li><strong>Bezier &amp; Spring Editor</strong>: Live visual curve handle editing <code>TransitionSpec.easing</code>.</li>
+          <li><strong>GLSL Uniform Controls</strong>: Auto-generates range sliders and color pickers from <code>shader.uniforms</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>6.4 Clean Code Export Pipeline (Zero Lock-In)</h2>
+    <p>
+      The export compiler traverses the AST starting from <code>rootId</code>, emits pure semantic JSX with
+      token-mapped CSS modules, generates standalone <code>@react-three/fiber</code> components for any
+      <code>r3f-canvas</code> node, and serializes <code>TransitionSpec</code> entries into standard
+      <code>motion/react</code> props or native CSS <code>@keyframes</code>—leaving zero editor runtime dependencies
+      in the exported project.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span>src/compiler/exportReact.ts</span>
+        <span class="code-lang">AST → Clean JSX Compiler</span>
+      </div>
+<pre><span class="kw">export function</span> <span class="fn">compileNodeToJsx</span>(id: string, nodes: Record&lt;string, SceneNode&gt;, depth = <span class="num">0</span>): string {
+  <span class="kw">const</span> node = nodes[id];
+  <span class="kw">const</span> pad = <span class="str">'  '</span>.<span class="fn">repeat</span>(depth);
+  <span class="kw">if</span> (node.kind === <span class="str">'r3f-canvas'</span> &amp;&amp; node.threeConfig) {
+    <span class="kw">return</span> <span class="str">`${pad}&lt;Scene3DCanvas fov={${node.threeConfig.cameraFov}} /&gt;`</span>;
+  }
+  <span class="kw">const</span> kids = node.children.<span class="fn">map</span>((cid) =&gt; <span class="fn">compileNodeToJsx</span>(cid, nodes, depth + <span class="num">1</span>)).<span class="fn">join</span>(<span class="str">'\n'</span>);
+  <span class="kw">const</span> motionAttr = node.transitions[<span class="num">0</span>]
+    ? <span class="str">` transition={{ duration: ${node.transitions[0].durationMs / 1000}, ease: [${node.transitions[0].easing.join(', ')}] }}`</span>
+    : <span class="str">''</span>;
+  <span class="kw">return</span> <span class="str">`${pad}&lt;motion.section className="node-${node.id}"${motionAttr}&gt;\n${kids}\n${pad}&lt;/motion.section&gt;`</span>;
+}</pre>
+    </div>
+
+    <div class="chapter-footer">
+      <span>END OF MONOGRAPH // THE CONTENT ARCHITECTURE</span>
+      <span>VERIFIED AGAINST SRC/UTILS, SRC/COMPONENTS &amp; SRC/STYLES</span>
+    </div>
+  </section>
+
+</body>
+</html>

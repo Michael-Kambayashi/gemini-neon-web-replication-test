@@ -1,0 +1,37 @@
+:root {
+  /* Exact Palette */
+  --color-off-white: #f1eee7;
+  --color-black: #232323;
+  --color-black-dim: #191919;
+  --color-black-deep: #000000;
+  --color-white: #ffffff;
+  --color-dark-grey: #5b5a56;
+  --color-ghost-grey: #dedede;
+  --color-mid-grey: #cbcbcb;
+  --color-accent: #ff9100;
+
+  /* Fonts */
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Typography Scale */
+  --text-ui: 12px;
+  --text-ui-20: 16px;
+  --text-caption-10: clamp(12px, 0.9vw, 14px);
+  --text-body-10: clamp(14px, 1vw, 16px);
+  --text-body-20: clamp(14px, 1.15vw, 18px);
+  --text-body-30: clamp(16px, 1.5vw, 24px);
+  --text-headline-10: clamp(32px, 3vw, 48px);
+  --text-headline-20: clamp(40px, 4.5vw, 76px);
+  --text-display-10: clamp(112px, 14vw, 240px);
+
+  /* Layout & Spacing */
+  --gutter: clamp(16px, 2.5vw, 40px);
+  --section-pad-y: clamp(72px, 9vw, 140px);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-quart: cubic-bezier(0.16, 1, 0.3, 1);
+}
